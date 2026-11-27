@@ -43,6 +43,7 @@ const MENU_ITEMS: ReadonlyArray<{label: string; id: string}> = [
   {label: '书籍详情', id: 'info'},
 ];
 const APPEND_CHAPTER_ITEM = {label: '追加章节', id: 'append_chapter'};
+const LISTEN_MENU_ACCENT = '#C75E08';
 
 /** 1. 下载语音：精致单色下载箭头与托盘 */
 const DownloadAudioIcon = memo(() => (
@@ -167,11 +168,12 @@ interface FooterMenuItemProps {
   id: string;
   label: string;
   isLoading: boolean;
+  isListenMode: boolean;
   onPress: (id: string) => void;
 }
 
 const FooterMenuItem: React.FC<FooterMenuItemProps> = memo(
-  ({id, label, isLoading, onPress}) => {
+  ({id, label, isLoading, isListenMode, onPress}) => {
     const handlePress = useCallback(() => {
       if (!isLoading) {
         onPress(id);
@@ -184,7 +186,8 @@ const FooterMenuItem: React.FC<FooterMenuItemProps> = memo(
         disabled={isLoading}
         onPress={handlePress}
         activeOpacity={0.75}>
-        <View style={styles.gridIconCircle}>
+        <View
+          style={[styles.gridIconCircle, isListenMode && styles.listenGridIcon]}>
           {isLoading ? (
             <ActivityIndicator size="small" color="#D97706" />
           ) : (
@@ -305,7 +308,23 @@ const ReaderFooter: React.FC<ReaderFooterProps> = ({
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView
+      style={[styles.container, showChapterControls && styles.listenContainer]}>
+      {showChapterControls && (
+        <View style={styles.listenMenuBackground} pointerEvents="none">
+          <Image
+            source={AppImages.warmPanelGradient}
+            style={styles.listenMenuGradient}
+            resizeMode="stretch"
+          />
+          <View style={styles.listenMenuTint} />
+          <Image
+            source={AppImages.bottomStreamBg}
+            style={styles.listenMenuStream}
+            resizeMode="stretch"
+          />
+        </View>
+      )}
       <View style={styles.innerBox}>
         {/* 阅读进度与听书控制 */}
         <View style={styles.playbackControls}>{renderListenControl()}</View>
@@ -325,7 +344,8 @@ const ReaderFooter: React.FC<ReaderFooterProps> = ({
           </Text>
         </View>
 
-        <View style={styles.rateRow}>
+        <View
+          style={[styles.rateRow, showChapterControls && styles.listenRateRow]}>
           <PlaybackRateControl />
         </View>
 
@@ -343,6 +363,7 @@ const ReaderFooter: React.FC<ReaderFooterProps> = ({
                 id={item.id}
                 label={item.label}
                 isLoading={loadingMenuItemId === item.id}
+                isListenMode={showChapterControls}
                 onPress={handleMenuPress}
               />
             ))}
@@ -394,6 +415,29 @@ const styles = StyleSheet.create({
     shadowRadius: 16,
     elevation: 12,
   },
+  listenContainer: {
+    backgroundColor: '#FAEEEC',
+    borderTopColor: '#FFFAF6',
+    shadowColor: '#A65E54',
+  },
+  listenMenuBackground: {
+    ...StyleSheet.absoluteFillObject,
+    borderTopLeftRadius: 25,
+    borderTopRightRadius: 25,
+    overflow: 'hidden',
+  },
+  listenMenuGradient: {width: '100%', height: '100%'},
+  listenMenuTint: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'rgba(252, 244, 237, 0.5)',
+  },
+  listenMenuStream: {
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    height: 54,
+    opacity: 0.68,
+  },
   innerBox: {
     paddingHorizontal: 22,
     paddingTop: 24,
@@ -411,6 +455,14 @@ const styles = StyleSheet.create({
   },
   rateRow: {
     marginBottom: 16,
+  },
+  listenRateRow: {
+    alignSelf: 'center',
+    paddingHorizontal: 12,
+    backgroundColor: '#FFF5EF',
+    borderColor: '#F5DCCD',
+    borderWidth: 1,
+    borderRadius: 18,
   },
   progressText: {
     fontSize: 12,
@@ -450,11 +502,11 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   listenBtnReady: {
-    backgroundColor: '#D97706',
+    backgroundColor: LISTEN_MENU_ACCENT,
     paddingHorizontal: 20,
     paddingVertical: 9,
     borderRadius: 18,
-    shadowColor: '#D97706',
+    shadowColor: LISTEN_MENU_ACCENT,
     shadowOffset: {width: 0, height: 3},
     shadowOpacity: 0.25,
     shadowRadius: 6,
@@ -466,9 +518,9 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   listenBtnGhost: {
-    backgroundColor: '#FAF5ED',
+    backgroundColor: '#FFF5EF',
     borderWidth: 1,
-    borderColor: '#EFE8DE',
+    borderColor: '#F5DCCD',
     paddingHorizontal: 16,
     paddingVertical: 9,
     borderRadius: 18,
@@ -548,7 +600,7 @@ const styles = StyleSheet.create({
   },
   miniProgressFill: {
     height: '100%',
-    backgroundColor: '#D97706',
+    backgroundColor: LISTEN_MENU_ACCENT,
     borderRadius: 2,
   },
   miniProgressTime: {
@@ -584,6 +636,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.04,
     shadowRadius: 4,
     elevation: 2,
+  },
+  listenGridIcon: {
+    borderRadius: 17,
+    backgroundColor: '#FFF5EF',
+    borderColor: '#FFFDFC',
+    shadowColor: '#BB7865',
+    shadowOpacity: 0.14,
   },
   gridLabelText: {
     fontSize: 12,
@@ -719,9 +778,9 @@ const styles = StyleSheet.create({
   },
   chapterBtn: {
     flex: 1,
-    backgroundColor: '#FAF5ED',
+    backgroundColor: '#FFF5EF',
     borderWidth: 1,
-    borderColor: '#EFE8DE',
+    borderColor: '#F5DCCD',
     paddingVertical: 14,
     borderRadius: 16,
     alignItems: 'center',
@@ -735,9 +794,9 @@ const styles = StyleSheet.create({
     color: '#44403C',
   },
   chapterBtnPrimary: {
-    backgroundColor: '#D97706',
-    borderColor: '#D97706',
-    shadowColor: '#D97706',
+    backgroundColor: LISTEN_MENU_ACCENT,
+    borderColor: LISTEN_MENU_ACCENT,
+    shadowColor: LISTEN_MENU_ACCENT,
     shadowOffset: {width: 0, height: 4},
     shadowOpacity: 0.3,
     shadowRadius: 8,
