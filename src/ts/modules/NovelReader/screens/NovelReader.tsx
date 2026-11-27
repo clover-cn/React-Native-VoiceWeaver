@@ -175,10 +175,25 @@ const SegmentRow = memo(
         onPressIn={onPressIn}
         onPress={handlePress}
         onLongPress={handleLongPress}
-        style={[
-          styles.segmentWrapper,
-          isActive && styles.segmentWrapperActive,
-        ]}>
+        style={styles.segmentWrapper}>
+        {isActive && (
+          <View
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants">
+            <View style={styles.segmentActiveFrame}>
+              <Image
+                source={AppImages.bottomStreamBg}
+                style={styles.segmentActiveStream}
+                resizeMode="stretch"
+              />
+            </View>
+            <Text style={styles.segmentActiveQuote} allowFontScaling={false}>
+              “
+            </Text>
+          </View>
+        )}
         <Text
           style={[
             styles.paragraphText,
@@ -1171,16 +1186,35 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   segmentWrapper: {
-    // marginBottom: 10,
     padding: 12,
-    borderRadius: 8,
   },
-  segmentWrapperActive: {
-    backgroundColor: 'rgba(217, 119, 6, 0.08)',
+  segmentActiveFrame: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: '#FCF4E9',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#F6DBB4',
     borderLeftWidth: 3,
-    borderLeftColor: '#D97706',
-    borderRadius: 8,
-    paddingLeft: 9,
+    borderLeftColor: '#F4A62A',
+    overflow: 'hidden',
+  },
+  segmentActiveStream: {
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    height: 30,
+    opacity: 0.68,
+  },
+  segmentActiveQuote: {
+    position: 'absolute',
+    top: -7,
+    left: 12,
+    paddingHorizontal: 3,
+    color: '#DB8B13',
+    fontSize: 28,
+    lineHeight: 27,
+    fontWeight: '700',
+    includeFontPadding: false,
   },
   roleTagWrap: {
     alignSelf: 'flex-start',
@@ -1210,7 +1244,7 @@ const styles = StyleSheet.create({
     paddingLeft: 0,
   },
   paragraphActiveText: {
-    color: '#000',
+    color: '#211B15',
     fontWeight: '500',
   },
   segmentFailureHint: {

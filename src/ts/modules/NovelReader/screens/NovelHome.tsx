@@ -473,6 +473,19 @@ const NovelHome: React.FC<NovelHomeProps> = ({
                 ],
               },
             ]}>
+            {/* 单独裁切背景层，保留菜单外侧阴影。 */}
+            <View style={styles.menuBackground} pointerEvents="none">
+              <Image
+                source={AppImages.warmPanelGradient}
+                style={styles.menuGradientImage}
+                resizeMode="stretch"
+              />
+              <Image
+                source={AppImages.bottomStreamBg}
+                style={styles.menuBottomStreamImage}
+                resizeMode="stretch"
+              />
+            </View>
             {/* 分组 1：听书与音效系统 */}
             <TouchableOpacity
               style={styles.menuRow}
@@ -1025,7 +1038,7 @@ const styles = StyleSheet.create({
   },
   menuCard: {
     width: 270,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: '#FAEEEC',
     borderRadius: 22,
     borderWidth: 1,
     borderColor: '#EFECE6',
@@ -1036,6 +1049,21 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.16,
     shadowRadius: 20,
     elevation: 12,
+  },
+  menuBackground: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 21,
+    overflow: 'hidden',
+  },
+  menuGradientImage: {
+    width: '100%',
+    height: '100%',
+  },
+  menuBottomStreamImage: {
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    height: 46,
   },
   menuRow: {
     flexDirection: 'row',

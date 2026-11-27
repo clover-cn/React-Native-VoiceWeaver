@@ -12,6 +12,9 @@ import {
 } from 'react-native';
 import {PlaybackProgressContext} from '../contexts/ActiveSegContext';
 
+const PLAYBACK_ACCENT = '#C75E08';
+const SECONDARY_CONTROL_COLOR = '#79546C';
+
 interface Props {
   bookName: string;
   coverUrl?: string;
@@ -106,17 +109,26 @@ const ListenPlaybackBar = memo((props: Props) => {
         Platform.OS !== 'android' && styles.nonAndroidBottomInset,
       ]}>
       <View style={styles.card}>
-        {/* 卡片顶边缘微型流动进度线 */}
-        {loading && (
-          <View style={styles.topProgressBarContainer}>
-            <Animated.View
-              style={[
-                styles.topProgressBarFill,
-                {opacity: pulseAnim},
-              ]}
-            />
-          </View>
-        )}
+        {/* 单独裁切背景，让流纹贴合圆角并保留卡片外侧阴影。 */}
+        <View style={styles.cardBackground} pointerEvents="none">
+          <Image
+            source={AppImages.warmPanelGradient}
+            style={styles.cardGradient}
+            resizeMode="stretch"
+          />
+          <Image
+            source={AppImages.bottomStreamBg}
+            style={styles.cardBottomStream}
+            resizeMode="stretch"
+          />
+          {loading && (
+            <View style={styles.topProgressBarContainer}>
+              <Animated.View
+                style={[styles.topProgressBarFill, {opacity: pulseAnim}]}
+              />
+            </View>
+          )}
+        </View>
         <View style={styles.row}>
           <TouchableOpacity
             style={styles.book}
@@ -219,17 +231,29 @@ const styles = StyleSheet.create({
   nonAndroidBottomInset: {paddingBottom: 28},
   card: {
     position: 'relative',
-    overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 22,
+    backgroundColor: '#FAEEEC',
+    borderRadius: 24,
     padding: 10,
     borderWidth: 1,
-    borderColor: '#EFECE6',
-    shadowColor: '#1C1917',
-    shadowOffset: {width: 0, height: 4},
-    shadowOpacity: 0.1,
-    shadowRadius: 14,
+    borderColor: '#FFFBF8',
+    shadowColor: '#A65E54',
+    shadowOffset: {width: 0, height: 5},
+    shadowOpacity: 0.18,
+    shadowRadius: 12,
     elevation: 8,
+  },
+  cardBackground: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 23,
+    overflow: 'hidden',
+  },
+  cardGradient: {width: '100%', height: '100%'},
+  cardBottomStream: {
+    position: 'absolute',
+    bottom: 0,
+    width: '100%',
+    height: 24,
+    opacity: 0.78,
   },
   topProgressBarContainer: {
     position: 'absolute',
@@ -243,14 +267,14 @@ const styles = StyleSheet.create({
   topProgressBarFill: {
     width: '100%',
     height: '100%',
-    backgroundColor: '#D97706',
+    backgroundColor: PLAYBACK_ACCENT,
   },
   row: {flexDirection: 'row', alignItems: 'center'},
   book: {flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center'},
   coverWrapper: {
     width: 44,
     height: 56,
-    borderRadius: 8,
+    borderRadius: 10,
     overflow: 'hidden',
     position: 'relative',
     backgroundColor: '#4B3F35',
@@ -271,13 +295,13 @@ const styles = StyleSheet.create({
   },
   coverText: {fontSize: 20, fontWeight: '800', color: '#F59E0B'},
   info: {flex: 1, minWidth: 0, marginLeft: 10},
-  title: {fontSize: 15, fontWeight: '700', color: '#1C1917'},
+  title: {fontSize: 15, fontWeight: '700', color: '#30212A'},
   subtitleRow: {
     flexDirection: 'row',
     alignItems: 'center',
     marginTop: 4,
   },
-  subtitle: {fontSize: 12, color: '#78716C', flexShrink: 1},
+  subtitle: {fontSize: 12, color: '#725D6C', flexShrink: 1},
   subtitleLoading: {
     color: '#B45309',
     fontWeight: '500',
@@ -319,24 +343,24 @@ const styles = StyleSheet.create({
     borderLeftWidth: 10,
     borderTopColor: 'transparent',
     borderBottomColor: 'transparent',
-    borderLeftColor: '#78716C',
+    borderLeftColor: SECONDARY_CONTROL_COLOR,
   },
   nextEndBar: {
     width: 2.5,
     height: 14,
     marginLeft: 3,
     borderRadius: 1.5,
-    backgroundColor: '#78716C',
+    backgroundColor: SECONDARY_CONTROL_COLOR,
   },
   disabled: {opacity: 0.3},
   play: {
-    width: 40,
-    height: 40,
+    width: 44,
+    height: 44,
     borderRadius: 22,
-    backgroundColor: '#D97706', // 琥珀暖金
+    backgroundColor: PLAYBACK_ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#D97706',
+    shadowColor: PLAYBACK_ACCENT,
     shadowOffset: {width: 0, height: 3},
     shadowOpacity: 0.3,
     shadowRadius: 6,
@@ -347,9 +371,10 @@ const styles = StyleSheet.create({
     width: 15,
     height: 15,
   },
-  menuIcon:{
+  menuIcon: {
     width: 20,
     height: 20,
+    tintColor: SECONDARY_CONTROL_COLOR,
   },
   playTriangle: {
     width: 0,
@@ -370,13 +395,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   track: {
-    height: 3,
-    backgroundColor: '#EFECE6',
+    height: 4,
+    backgroundColor: '#E4D2D4',
     borderRadius: 2,
     overflow: 'hidden',
     marginTop: 8,
   },
-  fill: {height: 3, backgroundColor: '#D97706', borderRadius: 2},
+  fill: {height: '100%', backgroundColor: PLAYBACK_ACCENT, borderRadius: 2},
 });
 
 export default ListenPlaybackBar;

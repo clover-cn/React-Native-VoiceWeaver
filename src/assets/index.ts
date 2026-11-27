@@ -22,6 +22,10 @@ export const AppImages = {
   homeBanner: require('./Image/index_banner.png'),
   // 从横幅底部延伸到书架背景的暖粉渐变
   homeBannerFade: require('./Image/index_banner_fade.png'),
+  // 首页菜单和播放栏共用的暖粉渐变
+  warmPanelGradient: require('./Image/home_menu_gradient.png'),
+  // 首页菜单和听书界面共用的底部流纹
+  bottomStreamBg: require('./Image/bottomStreamBg.png'),
   // 全部书籍页面顶部视觉横幅背景图
   booksBanner: require('./Image/books_banner.png'),
 };
